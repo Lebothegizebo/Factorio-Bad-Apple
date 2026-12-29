@@ -1,36 +1,42 @@
-Requires:
+# Factorio 2.0 Custom Video Player
 
-OS INSTALL:
-    https://ffmpeg.org/ (ffmpeg)
+A Python-to-Blueprint compiler that converts any video file into a working, circuit-network-driven video display inside **Factorio 2.0 / Space Age**—supporting up to **24-bit full color** at **60 FPS/UPS** without Lua screen-rendering mods.
 
-Python3:  (Run program first, it will tell you what modules you are missing)
-    pyperclip
-    pillow
-    opencv-python 
+### Showcase Demos
+* **[inabakumori - Float Play (220×124 Display)](https://youtu.be)** — 27,280 lamps running at 60 FPS/UPS
+* **[The Stranglers - Golden Brown (144×108 Full Color)](https://youtu.be)** — 15,552 lamps in 24-bit packed RGB
 
-Beta Instructions:
+---
 
-1: Run generate_signals.py to generate the Factorio Signals used by this program.
-    IF IT ERRORS:
-        Your target resolution is too high, there isint enough signals in Factorio to fully represent the display.
-        Either:
-            Decrease the target resoluton,
-            OR Ensure use_space_age and use_quality is true in config.ini
-            OR add custom signals (just unpack a blueprint containing a constant combinator of all the signals you want, and direct this program to it. An example is in Custom Signals/custom_example.json)
-            OR add custom quality (Custom Quality is not implemented yet)
+### How It Works
+1. **Quality-Tier Multiplexing (`generate_signals.py`):** Factorio circuit wires only carry one value per unique signal. By leveraging Factorio 2.0's **Quality tiers** (and optional custom qualities via [new-qualitys-for-signals](https://github.com)), each item/virtual signal is multiplied into parallel data channels on a single wire.
+2. **Bitwise Packing & Decoder (`generate_decoder.py`):** For `2 bit` (B&W) and `256 bit` (palette) modes, vertical columns of pixels are bit-packed into 32-bit integers and unpacked in-game using arithmetic right-shift (`>>`), bitwise `AND` masks, and color lookup tables feeding Packed RGB lamps.
+3. **Frame-Indexed Combinator ROM (`generate_memory.py`):** Uses FFmpeg and OpenCV to pre-process video frames and generate chunked decider-combinator blueprints where each combinator outputs an entire frame when triggered by signal `F`.
 
+---
 
-2: Run generate_decoder.py <video_path>, place blueprint in world.
-    
-3: Run generate_memory.py <video_path>, place blueprint next to decoder.
-    IF MULTIPLE CHUNKS ARE USED:
-        For each chunk, ensure that Chunk 1's Combinators (Back, Green Wire, Front, Red Wire) is connected to Chunk 2 (Back, Green wire, Front, Red Wire)
+### Quick Start
 
-4: Connect memory to a clock by connecting: Clock Output (Green wire) (Output must be as F) -> Back of memory decider combinator (Green Wire) 
-5: Connect memory to the decoder by connecting: Front of any memory decider combinator (Red Wire) -> Back of any arthimitic combinator (Red Wire)
-    IF USING FULL COLOUR MODE: 
-        Connect memory to the lamps directly instead using a Red Wire
+#### Prerequisites
+* **Python 3** with `opencv-python`, `pillow`, `numpy`, and `pyperclip`
+* **FFmpeg** installed and available in your system PATH
 
-IF YOU CHANGE VIDEOS YOU MUST START FROM STEP ONE AGAIN!! OR THE DISPLAY WILL NOT WORK PROPERLY.
+#### Generating Blueprints
+1. Configure your resolution and `colour_mode` (`2 bit`, `256 bit`, or `full colour`) in `config.ini`.
+2. Map your available Factorio signals:
+   ```bash
+   python generate_signals.py
+   ```
+3. Generate and paste the **Display & Decoder** blueprint:
+   ```bash
+   python generate_decoder.py path/to/video.mp4
+   ```
+4. Generate and paste the **Frame Memory** blueprint chunks:
+   ```bash
+   python generate_memory.py path/to/video.mp4
+   ```
 
-Feel free to contact me for any help at discord.gg/FKmACzfZxP (MY DISCORD SERVER)
+#### Wiring & Playback
+* **Multi-Chunk Memory:** If your video generates multiple memory chunks, daisy-chain **Green wires** along the back row and **Red wires** along the front row between chunks.
+* **Frame Clock (`F`):** Build a simple counter combinator (e.g., `F < [total_frames]` wired back to itself with a constant combinator `F = 1`) and connect its output via **Green wire** to the back of the memory bank.
+* **Memory to Screen:** Connect the front of the memory bank via **Red wire** to the input of the decoder (or directly to the lamps in `full colour` mode).
