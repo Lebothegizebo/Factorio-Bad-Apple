@@ -3,8 +3,8 @@
 A Python-to-Blueprint compiler that converts any video file into a working, circuit-network-driven video display inside **Factorio 2.0 / Space Age**—supporting up to **24-bit full color** at **60 FPS/UPS** without Lua screen-rendering mods.
 
 ### Showcase Demos
-* **[inabakumori - Float Play (220×124 Display)](https://youtu.be)** — 27,280 lamps running at 60 FPS/UPS
-* **[The Stranglers - Golden Brown (144×108 Full Color)](https://youtu.be)** — 15,552 lamps in 24-bit packed RGB
+* **[inabakumori - Float Play (220×124 Display)](https://youtu.be/9-f30_1Vi8E?is=H32Yw-oawFom2e5F)** — 27,280 lamps in 24-bit color
+* **[The Stranglers - Golden Brown (144×108 Full Color)](https://youtu.be/unNQ_6dJTWQ?is=RbggP0rWA72_EmSr)** — 15,552 lamps in 24-bit color
 
 ---
 
