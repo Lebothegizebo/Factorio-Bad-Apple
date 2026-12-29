@@ -9,7 +9,7 @@ A Python-to-Blueprint compiler that converts any video file into a working, circ
 ---
 
 ### How It Works
-1. **Quality-Tier Multiplexing (`generate_signals.py`):** Factorio circuit wires only carry one value per unique signal. By leveraging Factorio 2.0's **Quality tiers** (and optional custom qualities via [new-qualitys-for-signals](https://github.com)), each item/virtual signal is multiplied into parallel data channels on a single wire.
+1. **Quality-Tier Multiplexing (`generate_signals.py`):** Factorio circuit wires only carry one value per unique signal. By leveraging Factorio 2.0's **Quality tiers** (and optional custom qualities via [new-qualitys-for-signals](https://github.com/Lebothegizebo/new-qualitys-for-signals)), each item/virtual signal is multiplied into parallel data channels on a single wire.
 2. **Bitwise Packing & Decoder (`generate_decoder.py`):** For `2 bit` (B&W) and `256 bit` (palette) modes, vertical columns of pixels are bit-packed into 32-bit integers and unpacked in-game using arithmetic right-shift (`>>`), bitwise `AND` masks, and color lookup tables feeding Packed RGB lamps.
 3. **Frame-Indexed Combinator ROM (`generate_memory.py`):** Uses FFmpeg and OpenCV to pre-process video frames and generate chunked decider-combinator blueprints where each combinator outputs an entire frame when triggered by signal `F`.
 
